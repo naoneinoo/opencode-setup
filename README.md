@@ -1,16 +1,15 @@
-# OpenCode Setup (Termux / Android)
+# OpenCode Setup
 
-Dokumentasi setup OpenCode yang dipakai di HP (Termux, Android). Repo ini menyimpan snapshot config agar bisa dipindah/di-restore dengan cepat.
+Dokumentasi setup OpenCode pribadi. Repo ini menyimpan snapshot config agar bisa dipindah/di-restore dengan cepat.
 
 > Catatan keamanan: file sensitif sudah di-**redact** (`config/opencode.json` untuk env STITCH, `config/service-stable.json` untuk password). Isi ulang nilai rahasia secara lokal, jangan commit.
 
 ## Ringkasan
 
-- **Environment**: Termux di Android
 - **Default agent**: `orchestrator`
 - **Plugin**: `oh-my-opencode-slim@3.0.7`
 - **LSP**: aktif
-- **MCP**: `playwright` (local shim Android, aktif), `stitch` (nonaktif, key di-redact)
+- **MCP**: `playwright` (local, aktif), `stitch` (nonaktif, key di-redact)
 - **Instruksi global**: `~/.config/opencode/AGENTS.md` + `~/.config/opencode/memory/MEMORY.md`
 
 ## Struktur
@@ -93,5 +92,5 @@ config/
 
 ## Catatan
 
-- Snapshot ini diambil dari device Termux; path di config memakai path lokal Termux (`/data/data/com.termux/files/home/...`).
+- Snapshot ini berisi path lokal dari device asal; sesuaikan path jika dipakai di mesin lain.
 - Repo ini bersifat dokumentasi/setup pribadi. Review sebelum memakai di mesin lain.
