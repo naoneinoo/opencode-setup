@@ -1,0 +1,149 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "lsp": true,
+  "default_agent": "orchestrator",
+  "instructions": [
+    "~/.config/opencode/AGENTS.md",
+    "~/.config/opencode/memory/MEMORY.md"
+  ],
+  "permissions": [
+    {
+      "action": "read",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*/.env*",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*id_rsa*",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.pem",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*credentials*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.config/opencode/*.json",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "*/.env*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "*.pem",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*rm -rf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*sudo *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*git push --force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*git reset --hard*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*curl * | sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*wget * | sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*chmod 777*",
+      "effect": "ask"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "webfetch",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "websearch",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "skill",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "subagent",
+      "resource": "*",
+      "effect": "allow"
+    }
+  ],
+  "tool_output": {
+    "max_lines": 1000,
+    "max_bytes": 40000
+  },
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": [
+          "node",
+          "/data/data/com.termux/files/home/.config/opencode/playwright-android-shim.cjs",
+          "--headless",
+          "--isolated",
+          "--no-sandbox",
+          "--executable-path",
+          "/data/data/com.termux/files/usr/bin/chromium-browser"
+        ],
+        "disabled": false
+      },
+      "stitch": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@davideast/stitch-mcp",
+          "proxy"
+        ],
+        "disabled": true,
+        "environment": {
+          "STITCH_API_KEY": "REDACTED",
+          "STITCH_ACCESS_TOKEN": "REDACTED"
+        }
+      }
+    }
+  },
+  "plugins": [
+    "oh-my-opencode-slim@3.0.7"
+  ]
+}

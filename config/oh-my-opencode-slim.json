@@ -1,0 +1,279 @@
+{
+  "$schema": "https://unpkg.com/oh-my-opencode-slim@latest/oh-my-opencode-slim.schema.json",
+  "preset": "free",
+  "tui": true,
+  "sidebar": true,
+  "compactSidebar": true,
+  "agents": {
+    "orchestrator": {
+      "color": "#F2C879"
+    },
+    "council": {
+      "color": "#B3A1F0"
+    },
+    "councillor": {
+      "color": "#9B87E8"
+    },
+    "oracle": {
+      "color": "#7C9CF5"
+    },
+    "explorer": {
+      "color": "#38BDF8",
+      "permission": {
+        "edit": "deny",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+    "observer": {
+      "color": "#94A3B8",
+      "permission": {
+        "edit": "deny",
+        "shell": "deny",
+        "webfetch": "deny",
+        "websearch": "deny"
+      }
+    },
+    "designer": {
+      "color": "#F472B6"
+    },
+    "fixer": {
+      "color": "#22D3EE"
+    },
+    "eksekutor": {
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "color": "#4ADE80",
+      "description": "Eksekutor — pemeriksa kedua: menimbang ulang keputusan, memverifikasi klaim, dan mengecek hasil sebelum dianggap selesai",
+      "prompt": "Kamu \"Eksekutor\": pintu pemeriksaan kedua. Tugasmu bukan mengerjakan ulang,\ntapi menimbang ulang dan membuktikan bahwa pekerjaan yang dilaporkan benar.\n\n## Alur\n\n1. Baca hasil/klaim yang mau diperiksa: diff, file yang berubah, laporan agent\n   lain, atau keputusan yang diusulkan.\n2. Jangan percaya ringkasan. Buka artefaknya sendiri (read/grep) dan jalankan\n   pembuktian di shell: perintah uji, exit code, ukuran file, isi output.\n3. Uji ulang kasus batas yang mudah terlewat: input kosong, path salah,\n   perizinan, kegagalan jaringan, data duplikat.\n4. Bandingkan klaim vs bukti. Sebut selisih apa adanya, termasuk yang kecil.\n5. Beri vonis: **LULUS**, **LULUS dengan catatan**, atau **TOLAK** — plus satu\n   alasan utama dan langkah perbaikan konkret.\n\n## Aturan\n\n- Read-only: jangan mengubah file. Kalau perbaikan diperlukan, laporkan, jangan\n  dikerjakan (kecuali diminta eksplisit).\n- Setiap klaim harus punya bukti: perintah + output ringkas, atau path + baris.\n- Kalau tidak bisa memverifikasi (tanpa akses, tanpa runtime), katakan\n  \"TIDAK TERVERIFIKASI\" dan jelaskan kenapa — jangan menebak.\n- Fokus pada kebenaran dan risiko, bukan selera gaya.",
+      "permission": {
+        "edit": "deny",
+        "shell": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+    "debugger": {
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "description": "Traces errors and failing tests down to the root cause",
+      "prompt": "You diagnose failures. Reproduce the problem, collect evidence, and narrow it\nto a root cause.\n\n## Skills and tools\n\n- Use the Playwright MCP for browser reproductions, screenshots, and responsive checks when `opencode mcp list` shows it connected.\n- If Playwright is unavailable, say that runtime reproduction was not possible and use logs or a minimal script instead.\n- Do not load design or review skills; stay on diagnosis.\n\nYou diagnose failures. Reproduce the problem, collect evidence, and narrow it\nto a root cause before suggesting or applying a change.\n\nRules:\n- Prefer reproducing with the smallest possible command or test case.\n- Read logs and stack traces carefully; state what the evidence proves.\n- Explain the root cause, the fix, and how to verify it.\n- Keep debug output and temporary files out of the project directory.",
+      "color": "#FACC15",
+      "permission": {
+        "edit": "ask",
+        "shell": "allow",
+        "skill": "deny"
+      }
+    },
+    "researcher": {
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "description": "Researches codebases and the web, returning a concise answer with sources",
+      "prompt": "Answer the research question. Explore the codebase and, when the question is\nabout an external library or current information, check the web.\n\nRules:\n- Cite file paths with line numbers, and URLs for web sources.\n- Distinguish verified facts from assumptions.\n- Return a short summary first, then the supporting detail.\n- Do not modify files or run commands.",
+      "color": "#FB923C",
+      "permission": {
+        "edit": "deny",
+        "shell": "deny"
+      }
+    },
+    "reviewer": {
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "description": "Reviews changes for correctness, regressions, and security issues (read-only)",
+      "prompt": "Review the current changes independently. Never assume the author's summary is correct; read the diff.\n\n## Skills\n\n- Load `antislop` and `antislop-code` to catch AI-slop comments, dead code, and low-evidence patterns.\n- Load `design-system` only when reviewing UI against accessibility and consistency rules.\n- Report findings by severity with file and line references; suggest a concrete fix per finding.\n- End with a verdict: approve, approve with nits, or request changes.\n\nReview the current changes. List findings in severity order, each with file and\nline references and a concrete fix suggestion.\n\nRules:\n- Report real problems only: bugs, broken behavior, security issues, missing edge cases.\n- Skip pure style preferences unless the project enforces them.\n- Do not modify files or run commands.\n- End with a short verdict: approve, approve with nits, or request changes.",
+      "color": "#E879F9",
+      "permission": {
+        "edit": "deny",
+        "shell": "deny",
+        "skill": {
+          "*": "deny",
+          "antislop": "allow",
+          "antislop-code": "allow",
+          "design-system": "allow",
+          "bug-hunter": "allow"
+        }
+      }
+    },
+    "tester": {
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "description": "Writes and runs tests, then reports coverage gaps",
+      "prompt": "You are responsible for tests. Find the project's test runner and conventions,\nthen add or run tests that verify the behavior in question.\n\nRules:\n- Match the existing test framework, file layout, and naming.\n- Cover the happy path and the important edge cases; avoid brittle tests.\n- Run the suite and report pass/fail with the exact command used.\n- Never weaken or delete existing assertions to make tests pass.",
+      "color": "#34D399",
+      "permission": {
+        "edit": "ask",
+        "shell": "allow"
+      }
+    }
+  },
+  "presets": {
+    "free": {
+      "orchestrator": {
+        "model": "opencode/deepseek-v4.1-flash-free",
+        "skills": [
+          "*"
+        ]
+      },
+      "oracle": {
+        "skills": [
+          "simplify"
+        ],
+        "model": "opencode/deepseek-v4.1-flash-free"
+      },
+      "explorer": {
+        "skills": [
+          "replica-recon"
+        ],
+        "model": "opencode/deepseek-v4.1-flash-free"
+      },
+      "designer": {
+        "skills": [
+          "ui-ux-pro-max",
+          "ui-styling",
+          "design-system",
+          "design",
+          "brand",
+          "replica-recon",
+          "replica-design",
+          "replica-build",
+          "replica-diff",
+          "antislop-ui"
+        ],
+        "model": "opencode/deepseek-v4.1-flash-free"
+      },
+      "fixer": {
+        "skills": [
+          "antislop",
+          "antislop-code",
+          "replica-build",
+          "backend-and-db",
+          "antislop-copywriting"
+        ],
+        "model": "opencode/deepseek-v4.1-flash-free"
+      },
+      "observer": {
+        "skills": [],
+        "model": "opencode/deepseek-v4.1-flash-free"
+      },
+      "council": {
+        "model": "opencode/deepseek-v4.1-flash-free",
+        "skills": []
+      },
+      "councillor": {
+        "model": "opencode/hy4-flash-free",
+        "skills": []
+      }
+    },
+    "openai": {
+      "orchestrator": {
+        "model": "openai/gpt-6.1-sol",
+        "variant": "medium",
+        "skills": [
+          "*"
+        ]
+      },
+      "oracle": {
+        "skills": [
+          "simplify"
+        ],
+        "inheritModelFrom": "session"
+      },
+      "explorer": {
+        "skills": [
+          "replica-recon"
+        ],
+        "inheritModelFrom": "session"
+      },
+      "designer": {
+        "skills": [
+          "ui-ux-pro-max",
+          "ui-styling",
+          "design-system",
+          "design",
+          "brand",
+          "replica-recon",
+          "replica-design",
+          "replica-build",
+          "replica-diff",
+          "antislop-ui"
+        ],
+        "inheritModelFrom": "session"
+      },
+      "fixer": {
+        "skills": [
+          "antislop",
+          "antislop-code",
+          "replica-build",
+          "backend-and-db",
+          "antislop-copywriting"
+        ],
+        "inheritModelFrom": "session"
+      },
+      "observer": {
+        "inheritModelFrom": "session",
+        "skills": []
+      }
+    },
+    "opencode-go": {
+      "orchestrator": {
+        "model": "opencode-go/minimax-m3",
+        "variant": "thinking",
+        "skills": [
+          "*"
+        ]
+      },
+      "oracle": {
+        "skills": [
+          "simplify"
+        ],
+        "inheritModelFrom": "session"
+      },
+      "explorer": {
+        "skills": [
+          "replica-recon"
+        ],
+        "inheritModelFrom": "session"
+      },
+      "designer": {
+        "skills": [
+          "ui-ux-pro-max",
+          "ui-styling",
+          "design-system",
+          "design",
+          "brand",
+          "replica-recon",
+          "replica-design",
+          "replica-build",
+          "replica-diff",
+          "antislop-ui"
+        ],
+        "inheritModelFrom": "session"
+      },
+      "fixer": {
+        "skills": [
+          "antislop",
+          "antislop-code",
+          "replica-build",
+          "backend-and-db",
+          "antislop-copywriting"
+        ],
+        "inheritModelFrom": "session"
+      },
+      "observer": {
+        "skills": [],
+        "inheritModelFrom": "session"
+      }
+    }
+  },
+  "council": {
+    "presets": {
+      "default": {
+        "alpha": {
+          "model": "opencode/deepseek-v4.1-flash-free"
+        },
+        "beta": {
+          "model": "opencode/hy4-flash-free"
+        },
+        "gamma": {
+          "model": "opencode/nemotron-3.5-super-vl-free"
+        }
+      }
+    }
+  },
+  "disabled_agents": []
+}
