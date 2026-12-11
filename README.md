@@ -26,7 +26,8 @@ config/
 ├── workflows/                 # task-protocol, verification, security-policy
 ├── memory/                    # MEMORY.md, RULES.md, template project memory
 ├── oh-my-opencode-slim/       # append prompt per agent
-├── scripts/                   # verify-workspace.sh
+├── agents/                    # definisi tiap agent (hasil generate)
+├── scripts/                   # verify-workspace.sh, export-agents.py
 └── skills/                    # skill lokal (25 skill)
 ```
 
@@ -46,6 +47,22 @@ config/
 - `fixer_append.md` — implementasi
 - `explorer_append.md` — eksplorasi codebase
 - `oracle_append.md` — arsitektur/risk/review
+
+## Definisi agent (`config/agents/`)
+
+Sumber kebenaran tetap `config/oh-my-opencode-slim.json` (model per preset,
+skill, permission, prompt). Folder `config/agents/` adalah hasil generate:
+satu file markdown per agent (13 agent) plus `README.md` sebagai index.
+
+Regenerate setelah mengubah JSON:
+
+```bash
+python3 config/scripts/export-agents.py
+```
+
+Presets: `free`, `openai`, `opencode-go` — tiap preset memetakan model dan skill
+per agent; agent `eksekutor`, `debugger`, `researcher`, `reviewer`, `tester`
+punya prompt inline sendiri.
 
 ## Commands
 
